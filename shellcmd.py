@@ -370,7 +370,14 @@ def git_build_suffix_cmd(options):
     import subprocess,shlex,datetime
 
     s=must_capture_subprocess(['git','log','-1','--format=%cd','--date=iso-strict'])
-    timestamp=datetime.datetime.fromisoformat(s.strip())
+
+    # sigh...
+    s=s.strip()
+    if sys.version_info.major==3 and sys.version_info.minor<11:
+        if not s.endswith('Z'): fatal('''git didn't print UTC date''')
+        timestamp=datetime.datetime.fromisoformat(s[:-1])
+    else: timestamp=datetime.datetime.fromisoformat(s)
+    
     timestamp=timestamp.astimezone(tz=datetime.timezone.utc)
 
     commit_hash=must_capture_subprocess(['git','log','-1','--format=%h'])
