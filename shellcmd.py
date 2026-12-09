@@ -380,7 +380,8 @@ def git_build_suffix_cmd(options):
     
     timestamp=timestamp.astimezone(tz=datetime.timezone.utc)
 
-    commit_hash=must_capture_subprocess(['git','log','-1','--format=%h'])
+    # TODO: does the min length need to be configurable?
+    commit_hash=must_capture_subprocess(['git','rev-parse','--short=6','HEAD'])
 
     if options.ignore_dirty_working_copy: dirty=False
     else:
